@@ -11,4 +11,7 @@ deployments:
   - path: opmon-protobuf-dbwriter
 
 vars:
+  - file: variables/prometheus_storage.yaml
+  - file: variables/prometheus_storage_pocket.yaml
+    when: "'pocket' in target.name"
   - file: variables/opmon.yaml

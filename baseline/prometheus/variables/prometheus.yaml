@@ -59,18 +59,9 @@ prometheis: # this is the plural of prometheus
         spec:
           accessModes: ["ReadWriteOnce"]
           resources:
-{% if 'pocket' in target.name %}
             requests:
-              storage: 75Gi
-{% else %}
-            requests:
-              storage: 185Gi
-{% endif %}
-{% if 'pocket' in target.name %}
-    retentionSize: 60GB
-{% else %}
-    retentionSize: 170GB
-{% endif %}
+              storage: {{ prometheus_storage.size }}
+    retentionSize: {{ prometheus_storage.retention_size }}
 
     # these selectors should probably be set to rational filters
     serviceMonitorNamespaceSelector: {}

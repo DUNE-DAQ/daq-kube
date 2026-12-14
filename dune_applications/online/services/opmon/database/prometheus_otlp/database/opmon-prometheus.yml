@@ -40,18 +40,9 @@ spec:
       spec:
         accessModes: ["ReadWriteOnce"]
         resources:
-{% if 'pocket' in target.name %}
           requests:
-            storage: 75Gi
-{% else %}
-          requests:
-            storage: 185Gi
-{% endif %}
-{% if 'pocket' in target.name %}
-  retentionSize: 60GB
-{% else %}
-  retentionSize: 170GB
-{% endif %}
+            storage: {{ prometheus_storage.size }}
+  retentionSize: {{ prometheus_storage.retention_size }}
 
 {% if inside_kind %}
   hostUsers: true
