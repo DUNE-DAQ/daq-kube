@@ -1,0 +1,19 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opmon-prometheus
+  namespace: {{ dune_online_opmon.namespace }}
+  labels:
+    app: prometheus-{{ dune_online_opmon.prometheus_otlp.name }}
+    {{ prometheus_config_label_name }}: {{ dune_online_opmon.prometheus_otlp.name }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: {{ dune_online_opmon.prometheus_otlp.portName }}
+      port: {{ dune_online_opmon.prometheus_otlp.port }}
+      targetPort: {{ dune_online_opmon.prometheus_otlp.port }}
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: prometheus
+    prometheus: {{ dune_online_opmon.prometheus_otlp.name }}

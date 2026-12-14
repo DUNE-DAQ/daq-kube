@@ -1,0 +1,29 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: prometheus-{{ dune_online_opmon.prometheus_otlp.name }}
+  namespace: {{ dune_online_opmon.namespace }}
+  labels:
+    app: prometheus-{{ dune_online_opmon.prometheus_otlp.name }}
+    {{ prometheus_config_label_name }}: {{ dune_online_opmon.prometheus_otlp.name }}
+spec:
+  ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: {{ dune_online_opmon.namespace }}
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: {{ monitoring.namespace }}
+      ports:
+      - port: {{ dune_online_opmon.prometheus_otlp.port }}
+  egress:
+    - {}
+  policyTypes:
+    - Ingress
+    - Egress
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+      prometheus: {{ dune_online_opmon.prometheus_otlp.name }}
