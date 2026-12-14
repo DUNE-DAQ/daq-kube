@@ -1,0 +1,86 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Prometheus
+metadata:
+  name: {{ dune_online_opmon.prometheus_otlp.name }}
+  namespace: {{ dune_online_opmon.namespace }}
+  labels:
+    app.kubernetes.io/instance: prometheus-{{ dune_online_opmon.prometheus_otlp.name }}
+    {{ prometheus_config_label_name }}: {{ dune_online_opmon.prometheus_otlp.name }}
+    prometheus: {{ dune_online_opmon.prometheus_otlp.name }}
+spec:
+  enableOTLPReceiver: true
+  otlp: {{ dune_online_opmon.prometheus_otlp.receiver | tojson }}
+  portName: {{ dune_online_opmon.prometheus_otlp.portName }}
+
+  retention: {{ dune_online_opmon.prometheus_otlp.retention }}
+  scrapeFailureLogFile: /dev/stderr
+  serviceAccountName: prometheus-{{ dune_online_opmon.prometheus_otlp.name }}
+
+  containers:
+  - name: prometheus
+    startupProbe:
+      failureThreshold: 300
+
+  resources:
+    requests: # this is guess work based on the WAL log needs
+      cpu: 300m
+      memory: 512Mi
+
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: {{ kubernetes_labels.node_worker }}
+            operator: Exists
+
+  storage:
+    volumeClaimTemplate:
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+{% if 'pocket' in target.name %}
+          requests:
+            storage: 75Gi
+{% else %}
+          requests:
+            storage: 185Gi
+{% endif %}
+{% if 'pocket' in target.name %}
+  retentionSize: 60GB
+{% else %}
+  retentionSize: 170GB
+{% endif %}
+
+{% if inside_kind %}
+  hostUsers: true
+{% else %}
+  hostUsers: false
+{% endif %}
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65530
+    runAsGroup: 65530
+    fsGroup: 65530
+    fsGroupChangePolicy: "OnRootMismatch"
+    seccompProfile:
+      type: RuntimeDefault
+
+  # Scrape isolation: this instance selects no monitors. It is scraped by main,
+  # so the sentinel label is never set on any resource and every selector matches nothing.
+  serviceMonitorSelector:
+    matchLabels:
+      prometheus.io/matches-nothing: "true"
+  podMonitorSelector:
+    matchLabels:
+      prometheus.io/matches-nothing: "true"
+  probeSelector:
+    matchLabels:
+      prometheus.io/matches-nothing: "true"
+  ruleSelector:
+    matchLabels:
+      prometheus.io/matches-nothing: "true"
+  scrapeConfigSelector:
+    matchLabels:
+      prometheus.io/matches-nothing: "true"

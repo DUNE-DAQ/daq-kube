@@ -11,3 +11,26 @@ dune_online_opmon:
       owner: opmon
       postgresql_image_name: postgresql-minimal-trixie
       postgresql_major_version: 18
+  prometheus_otlp:
+    name: otlp
+    port: 9090
+    portName: web
+    retention: 95d
+    # Rendered as spec.otlp (tojson), so keys must match the Prometheus CRD. Needs Prometheus >= v3.0.
+    receiver:
+      # Measurement names contain dots, which Prometheus names disallow.
+      translationStrategy: UnderscoreEscapingWithSuffixes
+      keepIdentifyingResourceAttributes: true
+      # Matches the opmon Grafana InfluxQL grouping tags.
+      promoteResourceAttributes:
+        - session
+        - application
+        - element
+        - subelement
+        - channel
+        - queue
+        - trigger
+        - type
+        - partition_id
+        - device
+        - link

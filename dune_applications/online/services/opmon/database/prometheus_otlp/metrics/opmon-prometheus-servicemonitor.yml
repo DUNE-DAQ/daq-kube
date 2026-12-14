@@ -1,0 +1,21 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: prometheus-{{ dune_online_opmon.prometheus_otlp.name }}
+  namespace: {{ dune_online_opmon.namespace }}
+  labels:
+    app: prometheus-{{ dune_online_opmon.prometheus_otlp.name }}
+    {{ prometheus_servicemonitor_label_name }}: {{ prometheus_servicemonitor_labels.system }}
+spec:
+  endpoints:
+    - path: /metrics
+      port: {{ dune_online_opmon.prometheus_otlp.portName }}
+      enableHttp2: true
+  namespaceSelector:
+    matchNames:
+    - {{ dune_online_opmon.namespace }}
+  selector:
+    matchLabels:
+      app: prometheus-{{ dune_online_opmon.prometheus_otlp.name }}
+      {{ prometheus_config_label_name }}: {{ dune_online_opmon.prometheus_otlp.name }}
