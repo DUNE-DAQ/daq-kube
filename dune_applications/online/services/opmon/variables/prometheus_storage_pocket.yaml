@@ -1,0 +1,4 @@
+---
+prometheus_storage:
+  size: 75Gi
+  retention_size: 60GB
