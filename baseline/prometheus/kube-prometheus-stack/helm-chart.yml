@@ -1,5 +1,5 @@
 helmChart:
-  chartVersion: 92.21.2
+  chartVersion: 96.9.5
   namespace: '{{ prometheus_operator_namespace }}'
   output: helm-rendered.yaml
   releaseName: kube-prometheus-stack
