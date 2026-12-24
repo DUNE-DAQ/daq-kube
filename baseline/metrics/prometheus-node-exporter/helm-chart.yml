@@ -1,5 +1,5 @@
 helmChart:
-  chartVersion: 5.0.0
+  chartVersion: 6.0.1
   namespace: '{{ metrics.node_exporter_namespace }}'
   output: helm-rendered.yaml
   releaseName: node-exporter
